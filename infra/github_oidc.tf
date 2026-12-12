@@ -3,7 +3,11 @@
 # These resources are created by the first (bootstrap) apply, run by an admin.
 # ---------------------------------------------------------------------------
 locals {
+  # GitHub emits the subject with immutable owner/repo IDs for this repository;
+  # the classic name-based format is kept as well so either form works.
   gh_subjects = [
+    "repo:${var.github_repo_oidc_id}:ref:refs/heads/main",
+    "repo:${var.github_repo_oidc_id}:pull_request",
     "repo:${var.github_repo}:ref:refs/heads/main",
     "repo:${var.github_repo}:pull_request",
   ]
@@ -23,7 +27,7 @@ resource "azuread_service_principal" "ci" {
 resource "azuread_application_federated_identity_credential" "ci" {
   for_each       = toset(local.gh_subjects)
   application_id = azuread_application.ci.id
-  display_name   = replace(replace(each.value, "repo:${var.github_repo}:", ""), "/[^a-zA-Z0-9-]/", "-")
+  display_name   = "github-${substr(md5(each.value), 0, 8)}-${endswith(each.value, "pull_request") ? "pull-request" : "main"}"
   audiences      = ["api://AzureADTokenExchange"]
   issuer         = "https://token.actions.githubusercontent.com"
   subject        = each.value
