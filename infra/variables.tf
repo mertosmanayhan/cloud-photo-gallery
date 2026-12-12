@@ -34,6 +34,12 @@ variable "github_repo" {
   default     = "mertosmanayhan/cloud-photo-gallery"
 }
 
+variable "github_repo_oidc_id" {
+  description = "Repo identifier as it appears in the GitHub OIDC subject claim (owner@id/repo@id). Not a secret."
+  type        = string
+  default     = "mertosmanayhan@183303886/cloud-photo-gallery@1493996443"
+}
+
 variable "prefix" {
   description = "Name prefix for all resources."
   type        = string
