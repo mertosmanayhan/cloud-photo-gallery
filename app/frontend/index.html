@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cloud Photo Gallery</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Cloud Photo Gallery</h1>
+    <div id="user-box">
+      <span id="user-name"></span>
+      <button id="login-btn" type="button">Sign in with Microsoft</button>
+      <button id="logout-btn" type="button" class="secondary" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" role="status"></p>
+
+    <section id="signed-out">
+      <p>Sign in with your Microsoft Entra ID account to upload and view your private photos.</p>
+    </section>
+
+    <section id="signed-in" hidden>
+      <form id="upload-form">
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required />
+        <button id="upload-btn" type="submit">Upload photo</button>
+      </form>
+      <p class="hint">Max 5 MB. Photos are stored in a private S3 bucket and shown through short-lived links.</p>
+      <div id="gallery"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

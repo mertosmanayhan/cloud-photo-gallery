@@ -1,0 +1,17 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.auto.tfvars
+crash.log
+.env
+.env.*
+node_modules/
+*.pem
+*.key
+.vscode/
+*.zip
+tfplan
+*.tfplan
+infra/.build/
+app/frontend/config.js

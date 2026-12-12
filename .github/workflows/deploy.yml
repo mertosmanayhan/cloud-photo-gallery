@@ -1,0 +1,88 @@
+name: Deploy
+
+# Merge to main: terraform apply (both clouds; this also redeploys the Lambdas),
+# then deploy the front end. No stored credentials: everything uses OIDC.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: AWS login (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform apply
+        working-directory: infra
+        run: |
+          terraform init -input=false
+          terraform apply -auto-approve -input=false -lock-timeout=60s
+
+      - name: Read Terraform outputs
+        working-directory: infra
+        run: |
+          terraform output -json > ../outputs.json
+          {
+            echo "RG=$(jq -r .resource_group.value ../outputs.json)"
+            echo "SWA_NAME=$(jq -r .swa_name.value ../outputs.json)"
+            echo "API_URL=$(jq -r .api_url.value ../outputs.json)"
+            echo "TENANT_ID=$(jq -r .tenant_id.value ../outputs.json)"
+            echo "SPA_CLIENT_ID=$(jq -r .spa_client_id.value ../outputs.json)"
+          } >> "$GITHUB_ENV"
+
+      - name: Generate front-end config (public values only)
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: |
+          cat > app/frontend/config.js <<EOF
+          window.APP_CONFIG = {
+            clientId: "${SPA_CLIENT_ID}",
+            tenantId: "${TENANT_ID}",
+            apiUrl: "${API_URL}",
+            gaMeasurementId: "${GA_MEASUREMENT_ID}",
+          };
+          EOF
+
+      - name: Get Static Web Apps deployment token
+        run: |
+          TOKEN=$(az staticwebapp secrets list --name "$SWA_NAME" --resource-group "$RG" --query properties.apiKey -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "SWA_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Deploy front end
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          action: upload
+          app_location: app/frontend
+          skip_app_build: true
+          skip_api_build: true
