@@ -163,4 +163,4 @@ Estimated total: **under USD 2**. _TODO: add the screenshot of the actual cost (
 
 | Member | Contribution |
 |---|---|
-| _TODO: name_ | _TODO_ |
+| MERT OSMAN AYHAN
