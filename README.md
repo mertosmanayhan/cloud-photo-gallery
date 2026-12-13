@@ -5,7 +5,7 @@ and see your own gallery. Every upload fires an event-driven **AWS Lambda**, whi
 **DynamoDB** and writes an audit row to **Azure Table Storage** across clouds. Everything is created with
 **Terraform** and deployed with **GitHub Actions + OIDC**.
 
-- **Demo video (max 10 min):** _TODO: paste the link here_
+- **Demo video (max 10 min):** [Watch the demo on Google Drive](https://drive.google.com/file/d/1hwaqDxKZtKgPGjn_e4o1w_bnQ-HYguvm/view?usp=sharing)
 - **Live app:** https://wonderful-sand-0bff1b30f.8.azurestaticapps.net
 
 ## Architecture
